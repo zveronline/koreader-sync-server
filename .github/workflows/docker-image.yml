@@ -13,10 +13,13 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      # 1. Клонируем чужой репозиторий
+      - name: Checkout upstream repository
+        uses: actions/checkout@v3
         with:
-          submodules: true
+          repository: 'koreader/koreader-sync-server'
+          token: ${{ secrets.GITHUB_TOKEN }}  # если приватный, нужен PAT
+          path: upstream
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -38,9 +41,9 @@ jobs:
             MAINTAINER=${{ github.repository_owner }}
             BRANCH=${{ github.ref_name }}
             SOURCE_COMMIT=${{ github.sha }}
-          context: .
+          context: ./upstream
+          file: ./upstream/Dockerfile
           platforms: |
             linux/amd64
-          file: ./Dockerfile
           tags: ghcr.io/${{ env.IMAGE_NAME }}
           push: true
